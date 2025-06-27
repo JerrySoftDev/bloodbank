@@ -213,6 +213,7 @@ export default function Dashboard() {
             UHID: 0,
             Iacode: "",
             LocId: headerDetails?.LocationID || 0,
+            PrivateHealthFacilityId: 1 || true
         };
 
         fetchReturnBloodData(payload);
@@ -332,6 +333,7 @@ export default function Dashboard() {
                     userAddress={headerDetails?.address}
                     onLogout={handleLogout}
                     handleReload={handleReload}
+                    activeTab={activeTab}
 
                 />
                 <main className="p-6">

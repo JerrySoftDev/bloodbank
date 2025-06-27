@@ -12,14 +12,25 @@ const Select = ({ id, options, value, onChange, className, error, errorMessage, 
         }
     };
 
+    // const customStyles = {
+    //     control: (provided) => ({
+    //         ...provided,
+    //         borderColor: error ? "red" : provided.borderColor, // Add red border on error
+    //         "&:hover": { borderColor: error ? "red" : provided.borderColor },
+    //     }),
+    // };
+
     const customStyles = {
-        control: (provided) => ({
+        control: (provided, state) => ({
             ...provided,
-            borderColor: error ? "red" : provided.borderColor, // Add red border on error
-            "&:hover": { borderColor: error ? "red" : provided.borderColor },
+            borderColor: error ? "red" : "#9CA3AF", // Tailwind's gray-400
+            boxShadow: "none",
+            "&:hover": {
+                borderColor: error ? "red" : "#9CA3AF",
+            },
         }),
     };
-
+    
     return (
         <div className={`w-full ${className}`}>
             <ReactSelect

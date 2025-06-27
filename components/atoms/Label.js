@@ -5,7 +5,7 @@ const Label = ({ htmlFor, children, className = "", ariaLabel = "" }) => {
     return (
         <label
             htmlFor={htmlFor || undefined} // Use undefined if not provided to avoid rendering an empty htmlFor attribute
-            className={`whitespace-nowrap text-gray-700 overflow-hidden text-ellipsis block text-[13px] font-medium mb-1 ${className}`}
+            className={`whitespace-nowrap text-gray-900 overflow-hidden text-ellipsis block text-[13px] font-semibold mb-1 ${className}`}
             aria-label={ariaLabel || undefined} // Add aria-label only if provided
         >
             {children}

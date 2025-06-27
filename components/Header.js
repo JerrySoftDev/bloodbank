@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import toast from "react-hot-toast";
 
-const Header = ({ title, userName, userAddress, onLogout, pathname }) => {
+const Header = ({ title, userName, userAddress, onLogout, pathname, activeTab }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [currentTitle, setCurrentTitle] = useState(title);
     const [userRole, setUserRole] = useState(null);
@@ -53,7 +53,7 @@ const Header = ({ title, userName, userAddress, onLogout, pathname }) => {
                 </button> */}
 
                 {/* Title */}
-                <div className="hidden md:block font-bold text-lg">{currentTitle}</div>
+                <div className="hidden md:block font-bold text-lg">{activeTab || currentTitle}</div>
 
                 {/* User Info */}
                 <div className="flex gap-5 items-center text-right">
@@ -63,7 +63,7 @@ const Header = ({ title, userName, userAddress, onLogout, pathname }) => {
                         </div>
                         <div className="text-xs">{userAddress}</div>
                     </div>}
-                    <i
+                    <i title="Logout"
                         className="fa-solid text-2xl fa-right-to-bracket cursor-pointer"
                         onClick={onLogout}
                     ></i>

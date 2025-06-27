@@ -151,12 +151,14 @@ const RequisitionForm = ({ fetchDropdownDataByType, dropdownData }) => {
         setCartItems(updatedCart);
     };
     const handleDoctorChange = (value) => {
-        setDoctorInput(value);
-        const matches = allDoctors.filter((doc) =>
-            doc.Name.toLowerCase().includes(value.toLowerCase())
-        );
-        setPrimaryDoctor(matches); // ✅ use this instead of setFilteredDoctors
-        setShowDoctorSuggestions(true);
+        // setDoctorInput(value);
+        // const matches = allDoctors.filter((doc) =>
+        //     doc.Name.toLowerCase().includes(value.toLowerCase())
+        // );
+        // setPrimaryDoctor(matches); // ✅ use this instead of setFilteredDoctors
+        // setShowDoctorSuggestions(true);
+        // setIsManualEntry(true);
+        setDoctorInput(value); // Only store what the user typed
         setIsManualEntry(true);
     };
 
@@ -442,9 +444,9 @@ const RequisitionForm = ({ fetchDropdownDataByType, dropdownData }) => {
             <form onSubmit={handleSubmit(onSubmit, onError)}>
                 <div className="grid grid-cols-1 relative sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
                     <div className="flex gap-3 mb-0 z-20 -top-11 right-0 md:absolute md:right-0">
-                        <button onClick={(e) => { e.preventDefault(); setIsPopupOpen(true); fetchRequestList(); }} className="bg-gray-200 text-[13px] rounded-sm px-3"  title="Requested List" >Requested List</button>
+                        <button  type="button" onClick={(e) => { e.preventDefault(); setIsPopupOpen(true); fetchRequestList(); }} className="bg-gray-200 text-[13px] rounded-sm px-3"  title="Requested List" >Requested List</button>
                         <button type="submit"><i className="fa-solid fa-file-fragment text-xl text-[#4DA59B]" disabled={isViewMode} title="Save"></i></button>
-                        <button onClick={(e) => { e.preventDefault(); handleReload() }} title="Refresh"><i className="fa-solid fa-rotate text-xl text-[#4DA59B]"></i></button>
+                        <button type="button" onClick={(e) => { e.preventDefault(); handleReload() }} title="Refresh"><i className="fa-solid fa-rotate text-xl text-[#4DA59B]"></i></button>
                     </div>
                     <div>
                         <Label>Private Health Facility:</Label>
@@ -835,9 +837,15 @@ const RequisitionForm = ({ fetchDropdownDataByType, dropdownData }) => {
                                         type="number"
                                         placeholder="Enter Your Qty"
                                         value={qty}
+                                        step="1"
                                         onChange={(e) => {
-                                            setQty(e.target.value);
-                                            setValue("qty", e.target.value, { shouldValidate: true });
+                                            // setQty(e.target.value);
+                                            // setValue("qty", e.target.value, { shouldValidate: true });
+                                            const value = e.target.value;
+                                            if (/^\d*$/.test(value)) {
+                                            setQty(value);
+                                            setValue("qty", value, { shouldValidate: true });
+                                            }
                                         }}
                                         error={!!errors.qty}
                                         errorMessage={errors.qty?.message}

@@ -51,7 +51,7 @@ const Input = ({
 
     const inputClass = error
         ? "border border-red-500"
-        : "border"; // Apply red border if there's an error
+        : "border border-gray-400"; // Apply red border if there's an error
 
     if (type === "date") {
         return (

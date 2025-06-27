@@ -18,16 +18,6 @@ exports.modules = {
 
 
 
-/***/ }),
-
-/***/ "./node_modules/@fortawesome/fontawesome-free/css/all.css":
-/*!****************************************************************!*\
-  !*** ./node_modules/@fortawesome/fontawesome-free/css/all.css ***!
-  \****************************************************************/
-/***/ (() => {
-
-
-
 /***/ })
 
 };

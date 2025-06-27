@@ -26,6 +26,7 @@ const BulkRequest = ({ fetchDropdownDataByType, isLoading, setLoaderSubmit, setR
     const [requestFacility, setRequestFacility] = useState([]);
     const [selectedRequestIds, setSelectedRequestIds] = useState([]);
     const [clearSelectionTrigger, setClearSelectionTrigger] = useState(false);
+    const [refreshListTrigger, setRefreshListTrigger] = useState(false);
 
     const handleSelectionChange = (ids) => {
         setSelectedRequestIds(ids);
@@ -252,6 +253,7 @@ const BulkRequest = ({ fetchDropdownDataByType, isLoading, setLoaderSubmit, setR
             if (result.success) {
                 toast.success(`${type === "verify" ? "Verified" : "Deleted"} successfully!`);
                 setClearSelectionTrigger(prev => !prev);
+                setRefreshListTrigger(prev => !prev);
             } else {
                 toast.error(result?.resultMessage || "Something went wrong.");
             }
@@ -318,6 +320,7 @@ const BulkRequest = ({ fetchDropdownDataByType, isLoading, setLoaderSubmit, setR
                         fetchDropdownDataByType={fetchDropdownDataByType}
                         onSelectionChange={handleSelectionChange}
                         clearSelectionTrigger={clearSelectionTrigger}
+                        refreshTrigger={refreshListTrigger}
                     />
                 ) : (<>
                     <div>

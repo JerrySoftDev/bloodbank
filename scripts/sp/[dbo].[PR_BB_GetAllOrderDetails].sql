@@ -38,15 +38,15 @@ BEGIN
         o.EverPregnant,    
         o.PregnancyHistory,    
         o.LocationId,    
-  F.FacilityName As PrivateFacilityName,    
-  O.RequestPatientName,    
+		IsNull(F.FacilityName,'') As PrivateFacilityName,     
+		O.RequestPatientName,    
         o.Datetime AS OrderCreatedOn,    
         o.OperatorId,    
         o.groupid,    
         o.TBillFO,    
         o.Remarks,    
-  0 As DegreeOfUrgency,    
-  d.OrderId AS DetailOrderId,    
+		0 As DegreeOfUrgency,    
+		d.OrderId AS DetailOrderId,    
         d.ComponentId,    
         d.Qty,    
         d.Issued,    
@@ -61,7 +61,7 @@ BEGIN
     INNER JOIN     
         dbo.d_TransfusionOrder d ON o.id = d.OrderId    
  Left JOIN     
-        dbo.M_TFM_PrivateHealthFacilityCreation F ON o.LocationId = F.Id    
+        dbo.M_TFM_PrivateHealthFacilityCreation F ON o.RequestPrivateHealthFacilityId = F.Id    
     WHERE     
         o.Deleted = 0 AND d.Deleted = 0    
     --ORDER BY     

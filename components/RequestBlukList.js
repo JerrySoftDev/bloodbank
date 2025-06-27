@@ -1,20 +1,21 @@
 import React, { useState, useEffect } from "react";
 import toast from "react-hot-toast";
-import moment from "moment";
+import moment, { duration } from "moment";
 import { useRef } from "react";
 
 const baseURL = process.env.NEXT_PUBLIC_API_BASE;
 
-const BulkRequestList = ({ setRequestBlukList, fetchDropdownDataByType, onSelectionChange, clearSelectionTrigger }) => {
+const BulkRequestList = ({ setRequestBlukList, fetchDropdownDataByType, onSelectionChange, clearSelectionTrigger, refreshTrigger }) => {
     const [requestList, setRequestList] = useState([]);
     const [selectedIds, setSelectedIds] = useState([]);
     const [loading, setLoading] = useState(false);
     const [selectAll, setSelectAll] = useState(false);
+    console.log("🚀 ~ refreshTrigger ~ ̥:", refreshTrigger)
 
-    const hasFetched = useRef(false);
+    // const hasFetched = useRef(false);
     useEffect(() => {
-        if (hasFetched.current) return;
-        hasFetched.current = true;
+        // if (hasFetched.current) return;
+        // hasFetched.current = true;
 
         const fetchRequests = async () => {
             setLoading(true);
@@ -24,7 +25,6 @@ const BulkRequestList = ({ setRequestBlukList, fetchDropdownDataByType, onSelect
                     headers: { "Content-Type": "application/json" }
                 });
                 const result = await res.json();
-
                 if (result.success && result.value) {
                     const parsed = JSON.parse(result.value);
                     const formatted = parsed.map((item) => ({
@@ -36,7 +36,7 @@ const BulkRequestList = ({ setRequestBlukList, fetchDropdownDataByType, onSelect
                     }));
                     setRequestList(formatted);
                 } else {
-                    toast.error(result.resultMessage || "Failed to fetch request list");
+                    toast.error(result.resultMessage || "Failed to fetch request list", { duration: 1000 });
                 }
             } catch (err) {
                 console.error(err);
@@ -45,9 +45,9 @@ const BulkRequestList = ({ setRequestBlukList, fetchDropdownDataByType, onSelect
                 setLoading(false);
             }
         };
-
+        console.log("Fetching bulk request list...");
         fetchRequests();
-    }, []);
+    }, [refreshTrigger]);
 
 
     useEffect(() => {
@@ -93,7 +93,7 @@ const BulkRequestList = ({ setRequestBlukList, fetchDropdownDataByType, onSelect
             if (result.success) {
                 toast.success("Selected requests processed successfully!");
             } else {
-                toast.error(result.resultMessage || "Something went wrong.");
+                toast.error(result.resultMessage || "Something went wrong.", { duration: 1000 });
             }
         } catch (err) {
             toast.error("Failed to submit request.");
@@ -152,18 +152,32 @@ const BulkRequestList = ({ setRequestBlukList, fetchDropdownDataByType, onSelect
                             ))
                         ) : (
                             requestList.map((req, idx) => (
-                                <tr key={req.id} className="border-b p-2">
+                                <tr key={`${req.id}-${idx}`} className="border-b p-2">
                                     <td className="p-2 text-left">
-                                        <input
+                                        {/* <input
                                             type="checkbox"
                                             checked={selectedIds.includes(req.id)}
                                             onChange={() => toggleRow(req.id)}
+                                        /> */}
+                                        <input
+                                            type="checkbox"
+                                            disabled={req.status.toLowerCase() === "verified"}
+                                            checked={selectedIds.includes(req.id)}
+                                            onChange={() => toggleRow(req.id)}
+                                            title={
+                                            req.status.toLowerCase() === "verified"
+                                                ? "Cannot select verified requests"
+                                                : ""
+                                            }
                                         />
                                     </td>
                                     <td className="p-2 text-left">{idx + 1}</td>
                                     <td className="p-2 text-left">{req.id}</td>
                                     <td className="p-2 text-left">{req.facility}</td>
-                                    <td className="p-2 text-left">{moment(req.dateTime).format("DD/MMM/YYYY hh:mm A")}</td>
+                                    {/* <td className="p-2 text-left">{moment(req.dateTime).format("DD/MMM/YYYY hh:mm A")}</td> */}
+                                    <td className="p-2 text-left">
+                                        {req.dateTime}
+                                    </td>
                                     <td className="p-2 text-left">{req.requestType}</td>
                                     <td className="p-2 text-left">{req.status}</td>
                                 </tr>
