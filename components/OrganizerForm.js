@@ -13,6 +13,9 @@ import moment from "moment";
 import { Controller, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 
+
+
+
 const baseURL = process.env.NEXT_PUBLIC_API_BASE;
 
 const getToday = () => moment().format("DD/MMM/YYYY");
@@ -136,22 +139,36 @@ const OrganizerForm = () => {
 
     const onSubmit = async (formData) => {
         try {
+
             const payload = {
-                Id: 0, // in case for submit need to pass 0
-                OrganizerId: userDetails?.OrganizerId || 0,
-                MobileSiteId: formData.mobileSite === "Other" ? 0 : parseInt(formData.mobileSite),
-                VenueId: formData.venue === "Other" ? 0 : parseInt(formData.venue),
-                FromDate: moment(`${formData.preferredFromDate} ${formData.preferredFromTime}`).toISOString(),
-                ToDate: moment(`${formData.preferredToDate} ${formData.preferredToTime}`).toISOString(),
-                ExpectedDonors: null,
-                Deleted: false,
-                LastChangedBy: userDetails?.HspLocation || null,
-                LastChangedDate: new Date().toISOString(),
-                HspLocation: userDetails?.HspLocation || 0
-            };
+    
+      id: 0,
+    organizerId: userDetails?.Id || 0,
+    organizerTypeId: organizerTypeId || 0, // Use the state value instead of formData
+    emailAddress: userDetails?.EmailAddress || "", // Match the field name
+    contactNumber: userDetails?.ContactDetails || "", // Match the field name
+    mobileSiteId: formData.mobileSite === "Other" ? 0 : parseInt(formData.mobileSite),
+    otherMobileSiteName: formData.mobileSite === "Other" ? formData.otherMobileSite || null : null, // Match field name
+    venueId: formData.venue === "Other" ? 0 : parseInt(formData.venue),
+    otherVenueName: formData.venue === "Other" ? formData.otherVenue || null : null, // Match field name
+    preferredFromDate: moment(`${formData.preferredFromDate} ${formData.preferredFromTime}`).toISOString(),
+    preferredToDate: moment(`${formData.preferredToDate} ${formData.preferredToTime}`).toISOString(),
+    eventTime: `${formData.preferredFromTime}:00`,
+    fromTime: `${formData.preferredFromTime}:00`,
+    toTime: `${formData.preferredToTime}:00`,
+    requestCreationDateTime: new Date().toISOString(),
+    requestStatus: 1,
+    isDeleted: false
+};
+
+            
 
 
-            const res = await fetch(`${baseURL}/BloodBank/ProcessOrganizerRequest`, {
+
+            console.log("logging user details, ln:152 , components/OrganizerForm.js", userDetails);
+
+
+             const res = await fetch(`${baseURL}/BloodBank/insert-update-organizer-request`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -159,11 +176,20 @@ const OrganizerForm = () => {
                 body: JSON.stringify(payload)
             });
 
+            // const res = await fetch(`${baseURL}/BloodBank/ProcessOrganizerRequest`, {
+            //     method: "POST",
+            //     headers: {
+            //         "Content-Type": "application/json"
+            //     },
+            //     body: JSON.stringify(payload)
+            // });
+
             const result = await res.json();
-            if (result.success) {
+            if (result.result.success) {
                 toast.success("Organizer request processed successfully!");
                 reset(); // Clear the form
             } else {
+                console.log("whats in here: ", result.result)
                 toast.error(result?.errorStatus || "Failed to process organizer request.");
             }
         } catch (error) {
