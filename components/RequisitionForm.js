@@ -255,6 +255,7 @@ const RequisitionForm = ({ fetchDropdownDataByType, dropdownData }) => {
         const finalPayload = {
             requestPatientName: data.patientName,
             age: String(data?.age),
+            requestAge:String(data?.age),
             requestDateOfBirth: moment(dob, "DD/MMM/YYYY").toISOString(),
             requestGenderId: parseInt(gender),
             bloodGroupId: bloodGroup,
@@ -273,7 +274,7 @@ const RequisitionForm = ({ fetchDropdownDataByType, dropdownData }) => {
             prevReaction: prevReaction,
             remarks: data.remarks,
             requestIsDobAge: moment(dob, "DD/MMM/YYYY").format("YYYY-MM-DD"),
-            requestAgeTypeId: 0,
+            requestAgeTypeId: 1,
             requestPrivateHealthFacilityId: requestPrivateHealthFacilityId,
             doctorId: selectedDoctor ?? 0,
             stationId: 0,
@@ -336,7 +337,7 @@ const RequisitionForm = ({ fetchDropdownDataByType, dropdownData }) => {
             const response = await fetch(`${baseURL}/BloodBank/GetOrderDetails`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({}) // No params needed
+                body: JSON.stringify(requestPrivateHealthFacilityId) // No params needed
             });
 
             const result = await response.json();

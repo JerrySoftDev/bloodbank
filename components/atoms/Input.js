@@ -24,14 +24,18 @@ const Input = ({
     ...props
 }) => {
     const [selectedDate, setSelectedDate] = useState(
-        value ? moment(value, "DD/MMM/YYYY").toDate() : null
-    );
+    value ? moment(value, ["DD/MMM/YYYY", "YYYY-MM-DD"], true).toDate() : null
+);
 
     useEffect(() => {
-        if (type === "date" && value) {
-            setSelectedDate(moment(value, "DD/MMM/YYYY").toDate());
+    if (type === "date" && value) {
+        // Try parsing with multiple formats
+        const parsedDate = moment(value, ["DD/MMM/YYYY", "YYYY-MM-DD"], true);
+        if (parsedDate.isValid()) {
+            setSelectedDate(parsedDate.toDate());
         }
-    }, [value, type]);
+    }
+}, [value, type]);
 
     // const handleDateChange = (date) => {
     //     setSelectedDate(date);

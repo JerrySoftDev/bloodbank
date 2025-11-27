@@ -28,6 +28,8 @@ const BulkRequest = ({ fetchDropdownDataByType, isLoading, setLoaderSubmit, setR
     const [clearSelectionTrigger, setClearSelectionTrigger] = useState(false);
     const [refreshListTrigger, setRefreshListTrigger] = useState(false);
 
+    
+
     const handleSelectionChange = (ids) => {
         setSelectedRequestIds(ids);
     };
@@ -41,6 +43,7 @@ const BulkRequest = ({ fetchDropdownDataByType, isLoading, setLoaderSubmit, setR
         setBloodGroupOptions(dropdownData.bloodGroups || []);
         setRhFactorOptions(dropdownData.rhFactors || []);
         setRequestFacility(dropdownData.facilities || []);
+        console.log("dropdown data", (JSON.parse(localStorage.getItem("userDetails") || "{}")).Id);
     }, [dropdownData]);
 
 
@@ -114,6 +117,8 @@ const BulkRequest = ({ fetchDropdownDataByType, isLoading, setLoaderSubmit, setR
     //     fetchAll();
     // }, [dataFetched]);
 
+    
+
     const handleComponentClick = (component) => {
         const alreadyExists = selectedComponents.find(
             (item) => item.componentId === component.value
@@ -171,13 +176,17 @@ const BulkRequest = ({ fetchDropdownDataByType, isLoading, setLoaderSubmit, setR
         }
 
         const payload = {
+    //         const userDetails = JSON.parse(localStorage.getItem("userDetails") || "{}");
+    // const facilityId = userDetails.Id;
             facilityName: selectedFacilityObj?.label || "Default Facility",
             requestDateFrom: moment(fromDate).format("YYYY-MM-DD"),
             requestDateTo: moment(toDate).format("YYYY-MM-DD"),
             isVerify: false,
-            createdBy: userDetails.createdBy || 0, // replace with actual logged-in user ID
-            location: userDetails.LocationID || 0,
-            facilityId: selectedFacilityObj?.value || 0,
+            createdBy: userDetails.Id || 0, // replace with actual logged-in user ID
+            // location: userDetails.LocationID || 0,
+             location: selectedFacilityObj?.value|| 0,
+            // facilityId: selectedFacilityObj?.value || 0,
+            facilityId: userDetails.Id || 0,
             requestId: 0,
             bloodRequests: selectedComponents.map((row) => ({
                 bloodComponentId: parseInt(row.componentId),
@@ -229,8 +238,8 @@ const BulkRequest = ({ fetchDropdownDataByType, isLoading, setLoaderSubmit, setR
     };
 
     const handleBulkAction = async (type) => {
-
-        if (selectedRequestIds.length === 0) {
+     const userDetails = JSON.parse(localStorage.getItem("userDetails") || "{}");
+         if (selectedRequestIds.length === 0) {
             toast.error("Please select at least one request.");
             return;
         }
@@ -238,7 +247,7 @@ const BulkRequest = ({ fetchDropdownDataByType, isLoading, setLoaderSubmit, setR
         const payload = {
             isVerify: type === "verify",
             deleted: type === "delete",
-            createdBy: 0,
+            createdBy: userDetails.Id || 0,
             requestIds: selectedRequestIds.join(","), // comma separated string
         };
 

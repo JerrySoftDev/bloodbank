@@ -82,8 +82,16 @@ const TableWithGrid = ({
                             <p className="md:hidden font-semibold text-gray-700 mb-1">Required Quantity</p>
                             <Input
                                 type="number"
+                                step="1"
+                                pattern="\d*"
                                 value={row.quantity}
-                                onChange={(e) => handleChange(row.id, "quantity", e.target.value)}
+                                // onChange={(e) => handleChange(row.id, "quantity", e.target.value)}
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    if (value === '' || /^\d+$/.test(value)) {
+                                        handleChange(row.id, "quantity", value);
+                                    }
+                                }}
                                 error={!!rowErrors[row.id]?.quantity}
                                 errorMessage={rowErrors[row.id]?.quantity}
                             />

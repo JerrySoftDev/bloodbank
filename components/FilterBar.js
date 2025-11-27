@@ -4,6 +4,12 @@ import Input from "./atoms/Input";
 import Select from "./atoms/Select";
 
 const FilterBar = ({ filters, onFilterChange }) => {
+    const statusOptions = [
+    { value: "All", label: "All" },
+    { value: "Issued", label: "Issued" },
+    { value: "Partially Issued", label: "Partially Issued" }
+];
+
     const urgencyOptions = [
         { value: "All", label: "All" },
         { value: "Urgent", label: "Urgent" },

@@ -40,7 +40,11 @@ export default function Dashboard() {
     });
 
     const [isAuthorized, setIsAuthorized] = useState(false);
-
+    const [userDetailsStr, setUserDetailsStr] = useState([])
+    // const userDetailsStr = localStorage.getItem('UserDetails');
+// const userDetails = userDetailsStr ? JSON.parse(userDetailsStr) : null;
+    
+    
 
 
 
@@ -187,6 +191,7 @@ export default function Dashboard() {
             if (result?.success && result?.value) {
                 const parsed = JSON.parse(result.value);
                 setTableData(parsed || []);
+                
             } else {
                 toast.error(result?.resultMessage || "No record found.");
             }
@@ -205,6 +210,13 @@ export default function Dashboard() {
         const isFromValid = moment(filters.fromDate, "DD/MMM/YYYY", true).isValid();
         const isToValid = moment(filters.toDate, "DD/MMM/YYYY", true).isValid();
 
+         setUserDetailsStr(localStorage.getItem('UserDetails'));
+// const userDetails = userDetailsStr ? JSON.parse(userDetailsStr) : null;
+ console.log("private facility id ", JSON.parse(localStorage.getItem("userDetails") || "{}").Id);
+//  const userDetails = userDetailsStr ? JSON.parse(userDetailsStr) : null;
+ const pvtFacId = JSON.parse(localStorage.getItem("userDetails") || "{}").Id;   
+ // const pvtFacId = userDetails?.Id;
+        // console.log("private facility id ", userDetails?.Id);
         if (!isFromValid || !isToValid) return;
 
         const payload = {
@@ -213,7 +225,7 @@ export default function Dashboard() {
             UHID: 0,
             Iacode: "",
             LocId: headerDetails?.LocationID || 0,
-            PrivateHealthFacilityId: 1 || true
+            PrivateHealthFacilityId: pvtFacId || 1
         };
 
         fetchReturnBloodData(payload);

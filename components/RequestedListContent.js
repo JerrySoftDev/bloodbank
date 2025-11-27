@@ -17,6 +17,7 @@ const RequestedListContent = ({
     onRequestRowClick,
     Degree
 }) => {
+    console.log("filtered Objects", filteredRequests[1])
     return (
         <div className="space-y-4 text-sm">
             <div className="flex gap-4 mb-2">
@@ -89,9 +90,15 @@ const RequestedListContent = ({
                                     <td className="border px-2 py-2 text-[12px]">
                                         {Degree.find((item) => item.value === String(req.Priority))?.label || "--"}
                                     </td>
-                                    <td className="border px-2 py-2 text-[12px]">
-                                        {req.OrderStatus === 1 ? "Pending" : req.OrderStatus}
-                                    </td>
+                                  <td className="border px-2 py-2 text-[12px]">
+    {req.OrderStatus === 1 ? "Pending" :
+     req.OrderStatus === 2 ? "Partial Issued" :
+     req.OrderStatus === 3 ? "Issued" :
+     req.OrderStatus === 4 ? "Cancelled" :
+     req.OrderStatus === 5 ? "Return" :
+     req.OrderStatus === 6 ? "Partial Return" :
+     req.OrderStatus}
+</td>
                                 </tr>
                             ))
                         }

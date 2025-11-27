@@ -10,44 +10,52 @@ const BulkRequestList = ({ setRequestBlukList, fetchDropdownDataByType, onSelect
     const [selectedIds, setSelectedIds] = useState([]);
     const [loading, setLoading] = useState(false);
     const [selectAll, setSelectAll] = useState(false);
-    console.log("🚀 ~ refreshTrigger ~ ̥:", refreshTrigger)
-
+    const [requesterFacilityId, setRequesterFacilityId] =  useState(null);
     // const hasFetched = useRef(false);
     useEffect(() => {
-        // if (hasFetched.current) return;
-        // hasFetched.current = true;
-
-        const fetchRequests = async () => {
-            setLoading(true);
-            try {
-                const res = await fetch(`${baseURL}/BloodBank/BulkBloodRequestList`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" }
-                });
-                const result = await res.json();
-                if (result.success && result.value) {
-                    const parsed = JSON.parse(result.value);
-                    const formatted = parsed.map((item) => ({
-                        id: item.RequestId,
-                        facility: item.FacilityName || "N/A",
-                        dateTime: item.CreatedDate,
-                        requestType: "Bulk Request",
-                        status: item.Status || "Pending",
-                    }));
-                    setRequestList(formatted);
-                } else {
-                    toast.error(result.resultMessage || "Failed to fetch request list", { duration: 1000 });
-                }
-            } catch (err) {
-                console.error(err);
-                toast.error("Error fetching request list");
-            } finally {
-                setLoading(false);
+    const userDetails = JSON.parse(localStorage.getItem("userDetails") || "{}");
+    const facilityId = userDetails.Id;
+    setRequesterFacilityId(facilityId);
+   
+    const fetchRequests = async () => {
+        setLoading(true);
+        try {
+            console.log("rFId", facilityId); // Use the local variable, not state
+            const res = await fetch(`${baseURL}/BloodBank/BulkBloodRequestList`, {
+                method: "POST", // Changed to POST
+                headers: { "Content-Type": "application/json" },
+                 
+                  body: JSON.stringify(facilityId)
+                
+            });
+            const result = await res.json();
+            if (result.success && result.value) {
+                const parsed = JSON.parse(result.value);
+                const formatted = parsed.map((item) => ({
+                    id: item.RequestId,
+                    facility: item.FacilityName || "N/A",
+                    dateTime: item.CreatedDate,
+                    requestType: "Bulk Request",
+                    status: item.Status || "Pending",
+                }));
+                setRequestList(formatted);
+            } else {
+                toast.error(result.resultMessage || "Failed to fetch request list", { duration: 1000 });
             }
-        };
+        } catch (err) {
+            console.error(err);
+            toast.error("Error fetching request list");
+        } finally {
+            setLoading(false);
+        }
+    };
+    
+    if (facilityId) { // Only fetch if facilityId exists
         console.log("Fetching bulk request list...");
         fetchRequests();
-    }, [refreshTrigger]);
+    }
+}, [refreshTrigger]);
+
 
 
     useEffect(() => {

@@ -2,7 +2,5 @@
   "/_app": "pages/_app.js",
   "/_error": "pages/_error.js",
   "/_document": "pages/_document.js",
-  "/login": "pages/login.js",
-  "/process-organizer": "pages/process-organizer.js",
   "/dashboard": "pages/dashboard.js"
 }

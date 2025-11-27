@@ -29,7 +29,7 @@ const getStatus = (code) => {
 };
 
 
-const BloodReturnSearchTable = ({ isLoading, componentDetails = [], components, headerInfo, LocationID }) => {
+const BloodReturnSearchTable = ({ isLoading, componentDetails = [], components, headerInfo, LocationID, PrivateFacilityId }) => {
     const [search, setSearch] = useState("");
     const [data, setData] = useState([]);
 
@@ -55,19 +55,27 @@ const BloodReturnSearchTable = ({ isLoading, componentDetails = [], components, 
 
 
     useEffect(() => {
-        if (componentDetails.length) {
-            const mappedData = componentDetails.map((item, index) => ({
+    if (componentDetails.length) {
+        const mappedData = componentDetails.map((item, index) => {
+            // CORRECTED LOGIC:
+            // Item is considered returned if it has been marked for return (has ReturnRemarks)
+            // OR if it has been processed (has ReturnHandOverToName)
+            const isAlreadyReturned = !!(item.ReturnHandOverToName || item.ReturnRemarks);
+
+            return {
                 id: index + 1,
                 unitId: item.Unit,
                 componentName: componentNameMap[item.ComponentId] || `Component ${item.ComponentId}`,
                 status: getStatus(item.ReturnTATColourChange),
-                remarks: "",
-                markReturn: false,
-                fullItem: item // ✅ store full original item
-            }));
-            setData(mappedData);
-        }
-    }, [componentDetails]);
+                remarks: item.ReturnRemarks || "", // Use ReturnRemarks from the API
+                markReturn: isAlreadyReturned,
+                isAlreadyReturned: isAlreadyReturned,
+                fullItem: item
+            };
+        });
+        setData(mappedData);
+    }
+}, [componentDetails]);
 
 
     const handleCheckboxChange = (id) => {
@@ -91,6 +99,7 @@ const BloodReturnSearchTable = ({ isLoading, componentDetails = [], components, 
             row.unitId.toLowerCase().includes(search.toLowerCase()) ||
             row.componentName.toLowerCase().includes(search.toLowerCase())
     );
+    console.log("Loggin Remarks:", filteredData);
     if (isLoading) {
         return (
             <div className="animate-pulse mt-8 py-4 space-y-4">
@@ -115,7 +124,8 @@ const BloodReturnSearchTable = ({ isLoading, componentDetails = [], components, 
 
     const handleSaveReturnRequest = async () => {
 
-        const selectedRows = data.filter((row) => row.markReturn);
+        // Only include items that are marked for return AND haven't been returned yet
+        const selectedRows = data.filter((row) => row.markReturn && !row.isAlreadyReturned);
         if (!selectedRows.length) {
             toast.error("Please select at least one item to return.");
             return;
@@ -135,13 +145,17 @@ const BloodReturnSearchTable = ({ isLoading, componentDetails = [], components, 
                 accepttestedStock: false,
                 rejectReturnStock: false,
                 operatorId: headerInfo.OperatorId || 0,
-                locationId: LocationID || 0,
+                locationId: LocationID || 7,
                 remarks: row.remarks || originalItem.Remarks || "",
                 returnTATColourChange: originalItem.ReturnTATColourChange,
                 datetime: originalItem.DateTime // optional if needed
             };
         });
 
+        // Debug logging
+        console.log("PrivateFacilityId prop:", PrivateFacilityId);
+        console.log("HeaderInfo:", headerInfo);
+        
         const requestPayload = {
             ipid: headerInfo.IPNo || 0,
             operatorId: headerInfo.OperatorId || 0,
@@ -153,7 +167,11 @@ const BloodReturnSearchTable = ({ isLoading, componentDetails = [], components, 
             pvtfacility: headerInfo.PrivateFacilityId || 0,
             transfusionOrderReturnDetailModels: detailModels
         };
-
+        
+        console.log("Final payload pvtfacility:", requestPayload.pvtfacility);
+console.log("Header Info:", headerInfo);
+console.log("Selected Rows:", selectedRows);
+console.log("Detail Models:", detailModels);
 
         try {
             const response = await fetch(`${baseURL}/BloodBank/ReturnBloodIssue`, {
@@ -212,10 +230,11 @@ const BloodReturnSearchTable = ({ isLoading, componentDetails = [], components, 
                                 <td className="px-2 py-1">{row.unitId}</td>
                                 <td className="px-2 py-1">{row.componentName}</td>
                                 <td className="px-2 py-1">
-                                    <CheckboxWithLabel
-                                        id={`mark-${row.id}`}
-                                        checked={row.markReturn}
-                                        onChange={() => handleCheckboxChange(row.id)}
+                                  <CheckboxWithLabel
+                                     id={`mark-${row.id}`}
+                                     checked={row.markReturn}
+                                     onChange={() => handleCheckboxChange(row.id)}
+                                     disabled={row.isAlreadyReturned} // Disable checkbox if item is already returned
                                     />
                                 </td>
                                 <td className="px-4 py-1">
@@ -223,7 +242,7 @@ const BloodReturnSearchTable = ({ isLoading, componentDetails = [], components, 
                                         value={row.remarks}
                                         onChange={(e) => handleRemarksChange(row.id, e.target.value)}
                                         placeholder="Enter remarks"
-                                        isDisabled={!row.markReturn}
+                                        isDisabled={row.markReturn}
                                     />
                                 </td>
                             </tr>

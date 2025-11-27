@@ -15,7 +15,6 @@ import { yupResolver } from "@hookform/resolvers/yup";
 
 
 
-
 const baseURL = process.env.NEXT_PUBLIC_API_BASE;
 
 const getToday = () => moment().format("DD/MMM/YYYY");
@@ -53,6 +52,8 @@ const OrganizerSchema = yup.object().shape({
 });
 
 const OrganizerForm = () => {
+    
+ const router = useRouter();
     const [showModal, setShowModal] = useState(false);
     const [mobileSiteOptions, setMobileSiteOptions] = useState([]);
     const [venueOptions, setVenueOptions] = useState([]);
@@ -157,7 +158,7 @@ const OrganizerForm = () => {
     fromTime: `${formData.preferredFromTime}:00`,
     toTime: `${formData.preferredToTime}:00`,
     requestCreationDateTime: new Date().toISOString(),
-    requestStatus: 1,
+    requestStatus: 0,
     isDeleted: false
 };
 
@@ -188,6 +189,7 @@ const OrganizerForm = () => {
             if (result.result.success) {
                 toast.success("Organizer request processed successfully!");
                 reset(); // Clear the form
+                 router.reload();
             } else {
                 console.log("whats in here: ", result.result)
                 toast.error(result?.errorStatus || "Failed to process organizer request.");

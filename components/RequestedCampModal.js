@@ -40,6 +40,7 @@ const RequestedCampModal = ({ onClose }) => {
                 const parsed = JSON.parse(result.value); // Since value is a JSON string
                 setOriginalData(parsed); // raw data
                 setData(parsed);
+                console.log("logging requests", data);
             } else {
                 setData([]);
                 toast.error(result?.resultMessage || "No data found.");
@@ -60,16 +61,20 @@ const RequestedCampModal = ({ onClose }) => {
 
     useEffect(() => {
         if (!originalData.length) return;
-        const from = new Date(fromDate);
-        const to = new Date(toDate);
+        // const from = new Date(fromDate);
+        // const to = new Date(toDate);
+        const from = moment(fromDate).startOf('day');
+        const to = moment(toDate).endOf('day');
 
-        if (isNaN(from.getTime()) || isNaN(to.getTime())) {
-            return;
-        }
+        // if (isNaN(from.getTime()) || isNaN(to.getTime())) {
+        //     return;
+        // }
 
         const filtered = originalData.filter((item) => {
-            const campDate = new Date(item.FromDate);
-            return campDate >= from && campDate <= to;
+           const campDate = moment(item.FromDate);
+            // const campDate = new Date(item.FromDate);
+            return campDate.isSameOrAfter(from) && campDate.isSameOrBefore(to);
+            // return campDate >= from && campDate <= to;
         });
 
         setData(filtered);
@@ -127,12 +132,12 @@ const RequestedCampModal = ({ onClose }) => {
                                 data?.map((item, index) => (
                                     <tr key={index}>
                                         <td className="border px-2 py-1">{index + 1}</td>
-                                        <td className="border px-2 py-1"> {moment(item.FromDate).format("DD/MMM/YYYY")}</td>
+                                        <td className="border px-2 py-1"> {moment(item.ToDate).format("DD/MMM/YYYY")}</td>
                                         <td className="border px-2 py-1">{item.OrganizerName}</td>
-                                        <td className="border px-2 py-1">{moment(item.ToDate).format('YYYY-MM-DD')}</td>
+                                        <td className="border px-2 py-1">{moment(item.FromDate).format('DD/MMM/YYYY')}</td>
                                         <td className="border px-2 py-1">
-                                            <span className={`px-2 py-1 rounded-full text-xs font-semibold ${item.status === 'Planned' ? 'bg-green-200 text-green-700' : 'bg-yellow-200 text-yellow-700'}`}>
-                                                {item.status || 'Pending'}
+                                            <span className={`px-2 py-1 rounded-full text-xs font-semibold ${item.RequestStatus === 0 ? 'bg-yellow-200 text-yellow-700' : item.RequestStatus === 1 ? 'bg-green-200 text-green-700': item.RequestStatus === 2 ? 'bg-red-200 text-red-700': 'bg-orange-200 text-orange-700'}`}>
+                                                {item.RequestStatus === 0 ? 'Pending' :item.RequestStatus === 1 ? 'Approved' : item.RequestStatus >= 2 ? 'Cancelled' : "Couldn't Fetch"}
                                             </span>
                                         </td>
                                     </tr>
